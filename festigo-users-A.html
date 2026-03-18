@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Festigo | The Future of Event Planning</title>
+    <meta name="description" content="Instant Discovery & Hassle-Free Planning for Event Organizers.">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        festigo: {
+                            bg: '#050505',
+                            card: '#0f0f11',
+                            border: '#222225',
+                            text: '#a1a1aa',
+                            heading: '#ffffff',
+                            primary: '#8b5cf6', // Violet
+                            accent: '#ec4899', // Pink
+                            glow: 'rgba(139, 92, 246, 0.5)'
+                        }
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- GSAP & ScrollTrigger -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #a1a1aa;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-heading {
+            color: #ffffff;
+        }
+
+        .text-gradient {
+            background: linear-gradient(135deg, #a78bfa, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .glass {
+            background: rgba(15, 15, 17, 0.6);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: linear-gradient(180deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(to right, transparent, rgba(255,255,255,0.03), transparent);
+            transform: skewX(-20deg);
+            transition: all 0.7s ease;
+        }
+
+        .glass-card:hover::before {
+            left: 200%;
+        }
+
+        /* Ambient Glow */
+        .glow-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            z-index: -1;
+            opacity: 0.4;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #050505;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #222;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #444;
+        }
+
+        /* Outline button gradient */
+        .btn-outline-gradient {
+            position: relative;
+            background: #050505;
+            border-radius: 9999px;
+            z-index: 1;
+        }
+        .btn-outline-gradient::before {
+            content: "";
+            position: absolute;
+            inset: -2px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            z-index: -1;
+            transition: opacity 0.3s ease;
+        }
+        .btn-outline-gradient:hover::before {
+            filter: blur(4px);
+        }
+
+        /* Timeline Line */
+        .timeline-line {
+            position: absolute;
+            left: 24px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: rgba(255,255,255,0.1);
+            z-index: 0;
+        }
+        .timeline-progress {
+            position: absolute;
+            left: 24px;
+            top: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #8b5cf6, #ec4899);
+            z-index: 1;
+            transform-origin: top;
+            transform: scaleY(0);
+        }
+
+        @media (min-width: 1024px) {
+            .timeline-line {
+                top: 50%;
+                left: 0;
+                right: 0;
+                bottom: auto;
+                height: 2px;
+                width: 100%;
+            }
+            .timeline-progress {
+                top: 50%;
+                left: 0;
+                height: 2px;
+                width: 100%;
+                transform-origin: left;
+                transform: scaleX(0);
+            }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-festigo-primary selection:text-white">
+
+    <!-- Ambient Background Lighting -->
+    <div class="glow-orb w-[500px] h-[500px] bg-purple-600 top-[-10%] left-[-10%] animate-blob mix-blend-screen"></div>
+    <div class="glow-orb w-[400px] h-[400px] bg-pink-600 top-[20%] right-[-5%] animate-blob mix-blend-screen" style="animation-delay: 2s;"></div>
+    <div class="glow-orb w-[600px] h-[600px] bg-blue-600 bottom-[-20%] left-[20%] animate-blob mix-blend-screen" style="animation-delay: 4s;"></div>
+
+    <!-- Navbar -->
+    <nav class="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex justify-center">
+        <div class="glass w-full md:w-auto px-6 py-3 rounded-full flex justify-between md:justify-center items-center gap-8 shadow-2xl nav-animate">
+            <a href="#" class="font-heading font-extrabold text-xl md:text-2xl tracking-tight text-white flex items-center gap-2">
+                <i class="fa-solid fa-sparkles text-festigo-accent"></i> Festigo
+            </a>
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium">
+                <a href="#problem" class="hover:text-white transition-colors">Solutions</a>
+                <a href="#features" class="hover:text-white transition-colors">Features</a>
+                <a href="#how" class="hover:text-white transition-colors">How it Works</a>
+            </div>
+            <div class="flex items-center gap-4">
+                <button class="text-xs font-semibold px-2 py-1 rounded bg-white/5 hover:bg-white/10 transition">EN</button>
+                <a href="#cta" class="hidden md:block px-5 py-2 rounded-full bg-white text-black font-semibold text-sm hover:scale-105 transition-transform">
+                    Start Planning
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 1. Hero Section -->
+    <section class="relative min-h-screen flex items-center pt-32 pb-20 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full text-center">
+            
+            <h1 class="text-5xl md:text-7xl lg:text-8xl font-heading font-bold tracking-tight leading-[1.1] mb-8 hero-title">
+                Find Perfect Vendors.<br />
+                <span class="text-gradient">In Minutes.</span>
+            </h1>
+            
+            <p class="text-lg md:text-xl text-festigo-text max-w-2xl mx-auto mb-12 hero-desc font-light">
+                From college fests to high-end corporate gigs. Compare, chat, and book food stalls, DJs, and decor experts seamlessly in one platform.
+            </p>
+            
+            <div class="flex flex-col sm:flex-row gap-5 justify-center items-center hero-btns">
+                <a href="#cta" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white text-black font-bold text-lg hover:scale-[1.02] hover:shadow-[0_0_30px_rgba(255,255,255,0.3)] transition-all duration-300">
+                    Start Planning Free
+                </a>
+                <a href="#features" class="btn-outline-gradient w-full sm:w-auto px-8 py-4 rounded-full text-white font-bold text-lg hover:scale-[1.02] transition-transform duration-300">
+                    Explore Vendors
+                </a>
+            </div>
+
+            <div class="mt-16 flex flex-wrap justify-center gap-8 md:gap-16 hero-stats text-xs md:text-sm uppercase tracking-widest font-semibold text-white/40">
+                <div class="flex flex-col items-center gap-3 min-w-[120px]">
+                    <i class="fa-solid fa-shield-halved text-2xl text-festigo-primary"></i>
+                    <span>Escrow Payments</span>
+                </div>
+                <div class="flex flex-col items-center gap-3 min-w-[120px]">
+                    <i class="fa-solid fa-bolt-lightning text-2xl text-festigo-accent"></i>
+                    <span>Instant Booking</span>
+                </div>
+                <div class="flex flex-col items-center gap-3 min-w-[120px]">
+                    <i class="fa-solid fa-location-dot text-2xl text-blue-500"></i>
+                    <span>India Based</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 2. Problem / Solution Split -->
+    <section id="problem" class="py-24 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                
+                <div class="space-y-8 pr-0 lg:pr-12 section-left">
+                    <h2 class="text-4xl md:text-5xl font-heading font-bold leading-tight">
+                        Planning events is <br/><span class="text-white/30 line-through">a nightmare</span> <br/><span class="text-gradient">effortless.</span>
+                    </h2>
+                    <p class="text-lg leading-relaxed">
+                        Tired of spreadsheets, ghosting vendors, and hidden fees? Festigo completely eliminates the friction of traditional event planning.
+                    </p>
+                    
+                    <div class="space-y-4 pt-4">
+                        <div class="flex items-center gap-4 bg-red-500/10 border border-red-500/20 p-4 rounded-2xl relative overflow-hidden group">
+                            <div class="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-xmark text-red-500"></i>
+                            </div>
+                            <p class="text-white">Unreliable contacts & no-shows</p>
+                        </div>
+                        <div class="flex items-center gap-4 bg-festigo-primary/10 border border-festigo-primary/20 p-4 rounded-2xl">
+                            <div class="w-10 h-10 rounded-full bg-festigo-primary/20 flex items-center justify-center flex-shrink-0">
+                                <i class="fa-solid fa-check text-festigo-primary"></i>
+                            </div>
+                            <p class="text-white">Instant profiles with verified photos & availability</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Visual App Representation -->
+                <div class="relative section-right perspective-1000">
+                    <div class="absolute inset-0 bg-gradient-to-tr from-festigo-primary/20 to-festigo-accent/20 rounded-3xl blur-2xl"></div>
+                    <div class="glass-card border border-white/10 p-2 transform rotate-y-[-10deg] rotate-x-[5deg] hover:rotate-y-0 hover:rotate-x-0 transition-transform duration-700">
+                        <div class="bg-black rounded-2xl overflow-hidden border border-white/5 h-[500px] flex flex-col">
+                            <!-- App Header Mock -->
+                            <div class="px-6 py-4 border-b border-white/5 flex justify-between items-center bg-white/5">
+                                <div class="font-heading font-bold text-white">Find Vendors</div>
+                                <div class="flex gap-2">
+                                    <span class="px-3 py-1 rounded bg-white/10 text-xs">Chennai</span>
+                                    <span class="px-3 py-1 rounded bg-white/10 text-xs">DJ</span>
+                                </div>
+                            </div>
+                            <!-- App Body Mock -->
+                            <div class="p-6 flex-1 space-y-4 overflow-hidden">
+                                <div class="flex gap-4 p-4 rounded-xl bg-white/5 border border-white/5 items-center">
+                                    <div class="w-16 h-16 rounded-lg bg-gray-800 bg-[url('https://images.unsplash.com/photo-1571266028243-3716f02d2d2e?q=80&w=200&auto=format&fit=crop')] bg-cover bg-center"></div>
+                                    <div class="flex-1">
+                                        <h4 class="text-white font-bold">Neon Beats DJ</h4>
+                                        <div class="text-xs text-yellow-500 mb-1"><i class="fa-solid fa-star"></i> 4.9 (120 reviews)</div>
+                                        <div class="text-xs text-festigo-text">Available Dec 12 • ₹15k/day</div>
+                                    </div>
+                                    <button class="px-4 py-2 rounded-lg bg-white text-black text-xs font-bold">Book</button>
+                                </div>
+                                <div class="flex gap-4 p-4 rounded-xl bg-white/5 border border-white/5 items-center">
+                                    <div class="w-16 h-16 rounded-lg bg-gray-800 bg-[url('https://images.unsplash.com/photo-1555244162-803834f70033?q=80&w=200&auto=format&fit=crop')] bg-cover bg-center"></div>
+                                    <div class="flex-1">
+                                        <h4 class="text-white font-bold">Gourmet Grills</h4>
+                                        <div class="text-xs text-yellow-500 mb-1"><i class="fa-solid fa-star"></i> 4.7 (85 reviews)</div>
+                                        <div class="text-xs text-festigo-text">Available Dec 12 • ₹500/plate</div>
+                                    </div>
+                                    <button class="px-4 py-2 rounded-lg bg-white text-black text-xs font-bold">Book</button>
+                                </div>
+                                 <div class="flex gap-4 p-4 rounded-xl bg-white/5 border border-white/5 items-center opacity-50">
+                                    <div class="w-16 h-16 rounded-lg bg-gray-800"></div>
+                                    <div class="flex-1 space-y-2">
+                                        <div class="h-4 w-3/4 bg-white/10 rounded"></div>
+                                        <div class="h-3 w-1/2 bg-white/10 rounded"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 3. Features Bento Grid -->
+    <section id="features" class="py-24 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-16 feature-header">
+                <h2 class="text-4xl md:text-5xl font-heading font-bold mb-6">A Powerful <span class="bg-white text-black px-2 rounded-lg inline-block transform -rotate-2">Toolkit</span></h2>
+                <p class="text-xl max-w-2xl mx-auto">Everything you need to orchestrate the perfect event, beautifully packaged.</p>
+            </div>
+
+            <!-- Bento Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px] md:auto-rows-[300px]">
+                
+                <!-- Card 1: Large -->
+                <div class="glass-card md:col-span-2 p-8 flex flex-col justify-end relative group bento-item">
+                    <div class="absolute top-6 right-6 w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-magnifying-glass text-2xl text-white"></i>
+                    </div>
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-festigo-primary/20 blur-[80px] rounded-full"></div>
+                    
+                    <h3 class="text-3xl font-heading font-bold mb-3">Discovery Engine</h3>
+                    <p class="max-w-md text-lg text-white/60">Search by fest, wedding, or corporate. Access real portfolios, authentic pricing, and past event reviews instantly.</p>
+                </div>
+
+                <!-- Card 2: Tall -->
+                <div class="glass-card p-8 flex flex-col justify-end relative group bento-item">
+                    <div class="absolute top-6 right-6 w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-calendar-check text-2xl text-festigo-accent"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl font-heading font-bold mb-3">One-Click<br/>Booking</h3>
+                    <p class="text-white/60">Real-time calendars. Stop the DM ping-pong and book directly.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="glass-card p-8 flex flex-col justify-end relative group bento-item">
+                    <div class="absolute top-6 right-6 w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-shield-halved text-2xl text-green-400"></i>
+                    </div>
+                    
+                    <h3 class="text-2xl font-heading font-bold mb-3">Safe & Simple</h3>
+                    <p class="text-white/60">Escrow payments keep your money safe until delivery.</p>
+                </div>
+
+                <!-- Card 4: Wide -->
+                <div class="glass-card md:col-span-2 p-8 flex flex-col justify-end relative group bento-item overflow-visible">
+                    <div class="absolute top-6 right-6 w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center border border-white/10 group-hover:scale-110 transition-transform z-10">
+                        <i class="fa-solid fa-chart-pie text-2xl text-blue-400"></i>
+                    </div>
+                    <!-- Abstract Dashboard Graphic -->
+                    <div class="absolute right-10 bottom-[-20%] w-64 h-48 bg-white/5 border border-white/10 rounded-t-xl overflow-hidden p-4 group-hover:translate-y-[-10px] transition-transform duration-500 rotate-3">
+                        <div class="w-full h-4 bg-white/10 rounded mb-3"></div>
+                        <div class="w-3/4 h-4 bg-white/10 rounded mb-6"></div>
+                        <div class="flex gap-2 isolate">
+                            <div class="flex-1 h-20 bg-gradient-to-t from-festigo-primary to-transparent rounded-t opacity-50"></div>
+                            <div class="flex-1 h-12 bg-gradient-to-t from-festigo-accent to-transparent rounded-t opacity-50 mt-8"></div>
+                            <div class="flex-1 h-24 bg-gradient-to-t from-blue-500 to-transparent rounded-t opacity-50 mt-[-10px]"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="relative z-10 max-w-sm">
+                        <h3 class="text-3xl font-heading font-bold mb-3">Event Dashboard</h3>
+                        <p class="text-white/60">Master your budget tracker, checklists, and multi-vendor coordination in a unified dashboard.</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- 4. How It Works (Timeline) -->
+    <section id="how" class="py-32 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center mb-24 hw-header">
+                <h2 class="text-4xl md:text-5xl font-heading font-bold mb-4">The Workflow</h2>
+                <p class="text-xl text-white/60">5 simple steps from concept to perfect execution.</p>
+            </div>
+
+            <div class="relative h-full lg:h-64">
+                <!-- Lines -->
+                <div class="timeline-line rounded-full"></div>
+                <div class="timeline-progress rounded-full" id="timelineProgress"></div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-5 gap-12 lg:gap-4 lg:absolute lg:top-1/2 lg:-translate-y-1/2 lg:w-full z-10 relative ml-12 lg:ml-0">
+                    
+                    <!-- Step 1 -->
+                    <div class="timeline-step relative lg:text-center group">
+                        <div class="w-12 h-12 lg:mx-auto rounded-full bg-festigo-bg border-2 border-white/20 flex items-center justify-center font-bold text-white mb-4 lg:mb-6 group-hover:border-festigo-primary transition-colors absolute left-[-48px] lg:left-auto lg:relative lg:top-auto z-10">1</div>
+                        <h4 class="text-xl font-heading font-bold mb-2">Set Details</h4>
+                        <p class="text-sm text-white/50">Type, date, & budget limit.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="timeline-step relative lg:text-center group">
+                        <div class="w-12 h-12 lg:mx-auto rounded-full bg-festigo-bg border-2 border-white/20 flex items-center justify-center font-bold text-white mb-4 lg:mb-6 group-hover:border-festigo-primary transition-colors absolute left-[-48px] lg:left-auto lg:relative lg:top-auto z-10">2</div>
+                        <h4 class="text-xl font-heading font-bold mb-2">Browse</h4>
+                        <p class="text-sm text-white/50">Discover top-rated pros nearby.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="timeline-step relative lg:text-center group">
+                        <div class="w-12 h-12 lg:mx-auto rounded-full bg-festigo-bg border-2 border-white/20 flex items-center justify-center font-bold text-white mb-4 lg:mb-6 group-hover:border-festigo-accent transition-colors absolute left-[-48px] lg:left-auto lg:relative lg:top-auto z-10">3</div>
+                        <h4 class="text-xl font-heading font-bold mb-2">Chat & Quote</h4>
+                        <p class="text-sm text-white/50">Message for custom pricing.</p>
+                    </div>
+
+                    <!-- Step 4 -->
+                    <div class="timeline-step relative lg:text-center group">
+                        <div class="w-12 h-12 lg:mx-auto rounded-full bg-festigo-bg border-2 border-white/20 flex items-center justify-center font-bold text-white mb-4 lg:mb-6 group-hover:border-green-400 transition-colors absolute left-[-48px] lg:left-auto lg:relative lg:top-auto z-10">4</div>
+                        <h4 class="text-xl font-heading font-bold mb-2">Book Securely</h4>
+                        <p class="text-sm text-white/50">Confirm with a safe hold.</p>
+                    </div>
+
+                    <!-- Step 5 -->
+                    <div class="timeline-step relative lg:text-center group">
+                        <div class="w-12 h-12 lg:mx-auto rounded-full bg-festigo-bg border-2 border-white/20 flex items-center justify-center font-bold text-white mb-4 lg:mb-6 group-hover:border-blue-400 transition-colors absolute left-[-48px] lg:left-auto lg:relative lg:top-auto z-10">5</div>
+                        <h4 class="text-xl font-heading font-bold mb-2">Enjoy</h4>
+                        <p class="text-sm text-white/50">Track delivery & celebrate.</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 5. Interactive Comparison Table -->
+    <section class="py-24 relative z-10">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="glass-card p-1">
+                <div class="bg-black/50 rounded-[22px] p-6 md:p-12 border border-white/5">
+                    <div class="text-center mb-12 tbl-header">
+                        <h2 class="text-3xl md:text-5xl font-heading font-bold"><span class="text-gradient">The Festigo Advantage</span></h2>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-4 border-b border-white/10 pb-4 mb-6 text-sm md:text-lg font-bold font-heading uppercase tracking-wider text-white/50 tbl-row">
+                        <div>Feature</div>
+                        <div class="text-center text-white">Traditional Way</div>
+                        <div class="text-center text-festigo-primary">With Festigo</div>
+                    </div>
+
+                    <div class="space-y-6">
+                        <div class="grid grid-cols-3 gap-4 items-center tbl-row group">
+                            <div class="font-medium text-white group-hover:text-festigo-accent transition-colors">Vendor Hunting</div>
+                            <div class="text-center text-red-400"><i class="fa-solid fa-xmark mr-2"></i> 10+ Hours</div>
+                            <div class="text-center text-green-400 bg-green-400/10 py-2 rounded-lg font-bold"><i class="fa-solid fa-check mr-2"></i> AI-Sorted (Minutes)</div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 items-center tbl-row group">
+                            <div class="font-medium text-white group-hover:text-festigo-accent transition-colors">Budget Control</div>
+                            <div class="text-center text-red-400"><i class="fa-solid fa-xmark mr-2"></i> Hidden Fees</div>
+                            <div class="text-center text-green-400 bg-green-400/10 py-2 rounded-lg font-bold"><i class="fa-solid fa-check mr-2"></i> Transparent + Trackers</div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 items-center tbl-row group">
+                            <div class="font-medium text-white group-hover:text-festigo-accent transition-colors">Payment Safety</div>
+                            <div class="text-center text-red-400"><i class="fa-solid fa-xmark mr-2"></i> Risky Advances</div>
+                            <div class="text-center text-green-400 bg-green-400/10 py-2 rounded-lg font-bold"><i class="fa-solid fa-check mr-2"></i> Secure Escrow</div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-4 items-center tbl-row group">
+                            <div class="font-medium text-white group-hover:text-festigo-accent transition-colors">Rewards</div>
+                            <div class="text-center text-red-400"><i class="fa-solid fa-xmark mr-2"></i> None</div>
+                            <div class="text-center text-green-400 bg-green-400/10 py-2 rounded-lg font-bold"><i class="fa-solid fa-check mr-2"></i> Loyalty Credits</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 6. Pricing & Final CTA -->
+    <section id="cta" class="py-32 relative overflow-hidden">
+        <!-- Intense background glow for CTA -->
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-festigo-primary/10 to-festigo-accent/20"></div>
+        <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-64 bg-festigo-primary/30 blur-[120px] rounded-full mix-blend-screen"></div>
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            
+            <div class="mb-16 glass inline-flex px-6 py-2 rounded-full border border-white/10 price-badge">
+                <span class="text-white font-medium mr-4">App is <strong class="text-festigo-primary">Free Forever</strong> for organizers.</span>
+                <span class="text-white/40">|</span>
+                <span class="text-white/60 ml-4 hover:text-white cursor-pointer transition-colors"><i class="fa-solid fa-crown text-yellow-500 mr-2"></i> Pro: ₹299/mo</span>
+            </div>
+
+            <h2 class="text-5xl md:text-7xl font-heading font-black mb-6 tracking-tight cta-title">
+                Ready to Nail <br/>Your Next Event?
+            </h2>
+            <p class="text-xl md:text-2xl text-white/80 mb-12 font-light cta-desc">
+                Sign up now for early access and get a <strong class="text-yellow-400 font-bold">₹500 vendor credit</strong> on your first booking!
+            </p>
+            
+            <div class="glass-card p-2 max-w-xl mx-auto flex flex-col sm:flex-row gap-2 cta-form">
+                <input type="email" placeholder="Enter your email..." 
+                       class="w-full bg-transparent border-none text-white px-6 py-4 focus:outline-none focus:ring-0 placeholder:text-white/30 text-lg">
+                <button class="px-8 py-4 rounded-xl bg-white text-black font-bold text-lg hover:bg-gray-200 transition-colors whitespace-nowrap">
+                    Claim Credit <i class="fa-solid fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+
+            <div class="mt-8 flex justify-center gap-6 cta-links text-sm font-semibold">
+                <a href="#" class="text-white/60 hover:text-white transition-colors border-b border-white/0 hover:border-white/100 pb-1">Join as Organizer</a>
+                <a href="#" class="text-white/60 hover:text-white transition-colors border-b border-white/0 hover:border-white/100 pb-1"><i class="fa-solid fa-play mr-2"></i>Demo the App</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- 7. Footer -->
+    <footer class="border-t border-white/10 bg-black py-16 relative z-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-8">
+                <div>
+                    <span class="font-heading font-extrabold text-3xl text-white block mb-2">
+                        <i class="fa-solid fa-sparkles text-festigo-accent mr-2"></i>Festigo
+                    </span>
+                    <p class="text-white/40 max-w-sm text-sm">
+                        The ultimate marketplace for event vendors. Instant discovery, hassle-free planning.
+                    </p>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 transition-colors text-white/60">
+                        <i class="fa-brands fa-instagram text-xl"></i>
+                    </button>
+                    <button class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-white/5 transition-colors text-white/60">
+                        <i class="fa-brands fa-twitter text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 py-12 border-t border-white/5 text-sm">
+                <div>
+                    <h4 class="text-white font-bold mb-4 font-heading">Platform</h4>
+                    <ul class="space-y-3 text-white/50">
+                        <li><a href="#" class="hover:text-festigo-primary transition">About Us</a></li>
+                        <li><a href="#" class="hover:text-festigo-primary transition">How it Works</a></li>
+                        <li><a href="#" class="hover:text-festigo-primary transition">Pricing</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 font-heading">Vendors</h4>
+                    <ul class="space-y-3 text-white/50">
+                        <li><a href="#" class="hover:text-festigo-primary transition">Join as Vendor</a></li>
+                        <li><a href="#" class="hover:text-festigo-primary transition">Vendor Guidelines</a></li>
+                        <li><a href="#" class="hover:text-festigo-primary transition">Success Stories</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 font-heading">Support</h4>
+                    <ul class="space-y-3 text-white/50">
+                        <li><a href="#" class="hover:text-festigo-primary transition">Help Center</a></li>
+                        <li><a href="#" class="hover:text-festigo-primary transition">Contact Us</a></li>
+                        <li><a href="#" class="hover:text-festigo-primary transition">Trust & Safety</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="text-white font-bold mb-4 font-heading">Legal</h4>
+                    <ul class="space-y-3 text-white/50">
+                        <li><a href="#" class="hover:text-festigo-primary transition">Privacy Policy</a></li>
+                        <li><a href="#" class="hover:text-festigo-primary transition">Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center text-xs text-white/30">
+                <p>&copy; 2024 Festigo. All rights reserved.</p>
+                <p class="mt-2 md:mt-0">Made for India Events <i class="fa-solid fa-heart text-red-500/50 ml-1"></i></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- GSAP Animations -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Navbar Init
+        gsap.from(".nav-animate", {
+            y: -50,
+            opacity: 0,
+            duration: 1,
+            ease: "power3.out",
+            delay: 0.2
+        });
+
+        // Hero Init
+        const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        heroTl.from(".hero-elem", { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, delay: 0.5 })
+              .from(".hero-title", { y: 30, opacity: 0, duration: 1 }, "-=0.6")
+              .from(".hero-desc", { y: 20, opacity: 0, duration: 0.8 }, "-=0.6")
+              .from(".hero-btns", { scale: 0.9, opacity: 0, duration: 0.6 }, "-=0.4")
+              .from(".hero-stats", { y: 20, opacity: 0, duration: 0.6 }, "-=0.2");
+
+        // Section: Problem/Solution
+        gsap.from(".section-left", {
+            scrollTrigger: {
+                trigger: "#problem",
+                start: "top 70%",
+            },
+            x: -50, opacity: 0, duration: 1, ease: "power2.out"
+        });
+        gsap.from(".section-right", {
+            scrollTrigger: {
+                trigger: "#problem",
+                start: "top 70%",
+            },
+            x: 50, opacity: 0, duration: 1, ease: "power2.out"
+        });
+
+        // Features Bento Grid
+        gsap.from(".feature-header", {
+            scrollTrigger: { trigger: "#features", start: "top 80%" },
+            y: 30, opacity: 0, duration: 0.8
+        });
+        gsap.from(".bento-item", {
+            scrollTrigger: { trigger: "#features", start: "top 60%" },
+            y: 50, opacity: 0, duration: 0.8, stagger: 0.15, ease: "back.out(1.2)"
+        });
+
+        // Timeline Workflow
+        gsap.from(".hw-header", {
+            scrollTrigger: { trigger: "#how", start: "top 80%" },
+            y: 30, opacity: 0, duration: 0.8
+        });
+
+        // Animate Timeline Line filling up
+        // Determine if mobile (vertical line) or desktop (horizontal line)
+        const isDesktop = window.innerWidth >= 1024;
+        
+        gsap.to("#timelineProgress", {
+            scrollTrigger: {
+                trigger: "#how",
+                start: "top center",
+                end: "bottom center",
+                scrub: 1
+            },
+            scaleY: isDesktop ? 1 : 1, // It's scaleY for mobile, scaleX for desktop. Handled via CSS transforms, we just need to set the scale property GSAP uses based on media query equivalent here.
+            scaleX: isDesktop ? 1 : 1, // Actually, let's just use CSS scale variable mapping. 
+            // Better approach:
+            width: isDesktop ? "100%" : "2px",
+            height: isDesktop ? "2px" : "100%",
+            ease: "none"
+        });
+
+        gsap.from(".timeline-step", {
+            scrollTrigger: {
+                trigger: "#how",
+                start: "top 60%",
+            },
+            y: 30, opacity: 0, duration: 0.6, stagger: 0.2
+        });
+
+        // Table
+        gsap.from(".tbl-header", {
+            scrollTrigger: { trigger: ".tbl-header", start: "top 80%" },
+            y: 30, opacity: 0, duration: 0.8
+        });
+        gsap.from(".tbl-row", {
+            scrollTrigger: { trigger: ".tbl-header", start: "top 60%" },
+            x: -20, opacity: 0, duration: 0.5, stagger: 0.1
+        });
+
+        // CTA
+        const ctaTl = gsap.timeline({
+            scrollTrigger: { trigger: "#cta", start: "top 70%" }
+        });
+        ctaTl.from(".price-badge", { y: -20, opacity: 0, duration: 0.6 })
+             .from(".cta-title", { scale: 0.9, opacity: 0, duration: 0.8, ease: "back.out(1.5)" }, "-=0.4")
+             .from(".cta-desc", { y: 20, opacity: 0, duration: 0.6 }, "-=0.4")
+             .from(".cta-form", { y: 30, opacity: 0, duration: 0.6 }, "-=0.3")
+             .from(".cta-links", { opacity: 0, duration: 0.6 }, "-=0.2");
+
+    </script>
+</body>
+</html>
