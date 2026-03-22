@@ -10,15 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-44M11FKHL6"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-44M11FKHL6');
-</script>
+    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -173,6 +165,7 @@
             position: absolute;
             left: 24px;
             top: 0;
+            bottom: 0;
             width: 2px;
             background: linear-gradient(to bottom, #8b5cf6, #ec4899);
             z-index: 1;
@@ -192,10 +185,12 @@
             .timeline-progress {
                 top: 50%;
                 left: 0;
+                bottom: auto;
                 height: 2px;
                 width: 100%;
+                background: linear-gradient(to right, #8b5cf6, #ec4899);
                 transform-origin: left;
-                transform: scaleX(0);
+                transform: scaleX(0) scaleY(1);
             }
         }
     </style>
@@ -208,9 +203,9 @@
     <div class="glow-orb w-[600px] h-[600px] bg-blue-600 bottom-[-20%] left-[20%] animate-blob mix-blend-screen" style="animation-delay: 4s;"></div>
 
     <!-- Navbar -->
-    <nav class="fixed top-4 left-0 right-0 z-50 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex justify-center">
-        <div class="glass w-full md:w-auto px-6 py-3 rounded-full flex justify-between md:justify-center items-center gap-8 shadow-2xl nav-animate">
-            <a href="#" class="font-heading font-extrabold text-xl md:text-2xl tracking-tight text-white flex items-center gap-2">
+    <nav class="fixed top-4 left-0 right-0 w-full box-border z-50 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex justify-center">
+        <div class="glass w-full md:w-auto px-4 md:px-6 py-3 rounded-full flex justify-between md:justify-center items-center gap-3 md:gap-8 shadow-2xl nav-animate">
+            <a href="#" class="font-heading font-extrabold text-lg md:text-2xl tracking-tight text-white flex items-center gap-2">
                 <i class="fa-solid fa-sparkles text-festigo-accent"></i> Festigo
             </a>
             <div class="hidden md:flex items-center gap-6 text-sm font-medium">
@@ -617,97 +612,109 @@
         gsap.from(".nav-animate", {
             y: -50,
             opacity: 0,
-            duration: 1,
+            duration: 0.6,
             ease: "power3.out",
-            delay: 0.2
+            delay: 0.1
         });
 
         // Hero Init
         const heroTl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        heroTl.from(".hero-elem", { y: 20, opacity: 0, duration: 0.8, stagger: 0.1, delay: 0.5 })
-              .from(".hero-title", { y: 30, opacity: 0, duration: 1 }, "-=0.6")
-              .from(".hero-desc", { y: 20, opacity: 0, duration: 0.8 }, "-=0.6")
-              .from(".hero-btns", { scale: 0.9, opacity: 0, duration: 0.6 }, "-=0.4")
-              .from(".hero-stats", { y: 20, opacity: 0, duration: 0.6 }, "-=0.2");
+        heroTl.from(".hero-elem", { y: 20, opacity: 0, duration: 0.6, stagger: 0.1, delay: 0.2 })
+              .from(".hero-title", { y: 30, opacity: 0, duration: 0.8 }, "-=0.4")
+              .from(".hero-desc", { y: 20, opacity: 0, duration: 0.6 }, "-=0.4")
+              .from(".hero-btns", { scale: 0.9, opacity: 0, duration: 0.4 }, "-=0.3")
+              .from(".hero-stats", { y: 20, opacity: 0, duration: 0.4 }, "-=0.2");
 
         // Section: Problem/Solution
         gsap.from(".section-left", {
             scrollTrigger: {
                 trigger: "#problem",
-                start: "top 70%",
+                start: "top 85%",
             },
-            x: -50, opacity: 0, duration: 1, ease: "power2.out"
+            x: -30, opacity: 0, duration: 0.6, ease: "power2.out"
         });
         gsap.from(".section-right", {
             scrollTrigger: {
                 trigger: "#problem",
-                start: "top 70%",
+                start: "top 85%",
             },
-            x: 50, opacity: 0, duration: 1, ease: "power2.out"
+            x: 30, opacity: 0, duration: 0.6, ease: "power2.out"
         });
 
         // Features Bento Grid
         gsap.from(".feature-header", {
-            scrollTrigger: { trigger: "#features", start: "top 80%" },
-            y: 30, opacity: 0, duration: 0.8
+            scrollTrigger: { trigger: "#features", start: "top 85%" },
+            y: 20, opacity: 0, duration: 0.5
         });
         gsap.from(".bento-item", {
-            scrollTrigger: { trigger: "#features", start: "top 60%" },
-            y: 50, opacity: 0, duration: 0.8, stagger: 0.15, ease: "back.out(1.2)"
+            scrollTrigger: { trigger: "#features", start: "top 85%" },
+            y: 30, opacity: 0, duration: 0.5, stagger: 0.1, ease: "back.out(1.2)"
         });
 
         // Timeline Workflow
         gsap.from(".hw-header", {
-            scrollTrigger: { trigger: "#how", start: "top 80%" },
-            y: 30, opacity: 0, duration: 0.8
+            scrollTrigger: { trigger: "#how", start: "top 85%" },
+            y: 20, opacity: 0, duration: 0.5
         });
 
         // Animate Timeline Line filling up
-        // Determine if mobile (vertical line) or desktop (horizontal line)
-        const isDesktop = window.innerWidth >= 1024;
-        
-        gsap.to("#timelineProgress", {
-            scrollTrigger: {
-                trigger: "#how",
-                start: "top center",
-                end: "bottom center",
-                scrub: 1
-            },
-            scaleY: isDesktop ? 1 : 1, // It's scaleY for mobile, scaleX for desktop. Handled via CSS transforms, we just need to set the scale property GSAP uses based on media query equivalent here.
-            scaleX: isDesktop ? 1 : 1, // Actually, let's just use CSS scale variable mapping. 
-            // Better approach:
-            width: isDesktop ? "100%" : "2px",
-            height: isDesktop ? "2px" : "100%",
-            ease: "none"
+        let mm = gsap.matchMedia();
+
+        mm.add("(min-width: 1024px)", () => {
+            gsap.to("#timelineProgress", {
+                scrollTrigger: {
+                    trigger: "#how",
+                    start: "top center",
+                    end: "bottom center",
+                    scrub: 1
+                },
+                scaleX: 1,
+                scaleY: 1,
+                ease: "none"
+            });
+        });
+
+        mm.add("(max-width: 1023px)", () => {
+            gsap.to("#timelineProgress", {
+                scrollTrigger: {
+                    trigger: "#how",
+                    start: "top center",
+                    end: "bottom center",
+                    scrub: 1
+                },
+                scaleY: 1,
+                scaleX: 1,
+                ease: "none"
+            });
         });
 
         gsap.from(".timeline-step", {
             scrollTrigger: {
                 trigger: "#how",
-                start: "top 60%",
+                start: "top 80%",
             },
-            y: 30, opacity: 0, duration: 0.6, stagger: 0.2
+            y: 20, opacity: 0, duration: 0.5, stagger: 0.1
         });
 
         // Table
         gsap.from(".tbl-header", {
-            scrollTrigger: { trigger: ".tbl-header", start: "top 80%" },
-            y: 30, opacity: 0, duration: 0.8
+            scrollTrigger: { trigger: ".tbl-header", start: "top 85%" },
+            y: 20, opacity: 0, duration: 0.5
         });
         gsap.from(".tbl-row", {
-            scrollTrigger: { trigger: ".tbl-header", start: "top 60%" },
-            x: -20, opacity: 0, duration: 0.5, stagger: 0.1
+            scrollTrigger: { trigger: ".tbl-header", start: "top 85%" },
+            x: -15, opacity: 0, duration: 0.4, stagger: 0.05
         });
 
         // CTA
         const ctaTl = gsap.timeline({
-            scrollTrigger: { trigger: "#cta", start: "top 70%" }
+            scrollTrigger: { trigger: "#cta", start: "top 85%" }
         });
-        ctaTl.from(".price-badge", { y: -20, opacity: 0, duration: 0.6 })
-             .from(".cta-title", { scale: 0.9, opacity: 0, duration: 0.8, ease: "back.out(1.5)" }, "-=0.4")
-             .from(".cta-desc", { y: 20, opacity: 0, duration: 0.6 }, "-=0.4")
-             .from(".cta-form", { y: 30, opacity: 0, duration: 0.6 }, "-=0.3")
-             .from(".cta-links", { opacity: 0, duration: 0.6 }, "-=0.2");
+        ctaTl.from(".price-badge", { y: -20, opacity: 0, duration: 0.5 })
+             .from(".cta-title", { scale: 0.95, opacity: 0, duration: 0.6, ease: "back.out(1.2)" }, "-=0.3")
+             .from(".cta-desc", { y: 20, opacity: 0, duration: 0.5 }, "-=0.3")
+             .from(".cta-form", { y: 20, opacity: 0, duration: 0.5 }, "-=0.3")
+             .from(".cta-links", { opacity: 0, duration: 0.5 }, "-=0.2");
 
     </script>
 </body>
